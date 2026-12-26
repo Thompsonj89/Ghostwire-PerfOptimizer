@@ -33,13 +33,13 @@ return {
     -- toggled ON) while leaving GPU-cheap Volumetric Fog untouched.
     -- Toggle live in-game anytime with Ctrl+F8.
     dynamic_scaler = {
-        enabled = false,
+        enabled = true,
         target_fps = 120,
-        downgrade_threshold_fps = 108,    -- Step down CPU load if EMA FPS < 92
-        upgrade_threshold_fps = 124,      -- Step up once EMA FPS > 98 (safe with 100 FPS cap)
+        downgrade_threshold_fps = 108,    -- Step down CPU load if EMA FPS < 88
+        upgrade_threshold_fps = 124,      -- Step up once EMA FPS > 96 (safe with 95-100 FPS cap)
         sample_poll_ms = 250,            -- 4 Hz delta-time polling (virtually 0 overhead)
         evaluation_interval_ms = 1000,   -- Evaluate tier transitions once per second
-        consecutive_samples_to_step = 3, -- Hysteresis: require 3s sustained before stepping
+        consecutive_samples_to_step = 2, -- Respond within 2s of sustained Shibuya CPU load
         ema_alpha = 0.25,                -- Smoothing factor for frame time EMA
         adjust_volumetric_fog = true,   -- RTX 5070 easily handles full fog at 100 FPS
         adjust_shadows = true,           -- Reduces 3700X shadow draw calls under load

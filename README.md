@@ -34,10 +34,10 @@ A hybrid **INI Configuration + UE4SS Lua Runtime** optimization mod for *Ghostwi
 
 ## Quick Installation (100% Script-Free Zip)
 
-The release archive **`GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`** contains **only plain-text `.ini`, `.lua`, `.xml`, `.nip`, `.txt`, and `.md` files** (zero executables or shell scripts) so browsers, SmartScreen, and antivirus scanners never block it.
+The release archive **`GWT_PerfOptimizer_v1.1.3_NexusFOMOD.zip`** contains **only plain-text `.ini`, `.lua`, `.xml`, `.nip`, `.txt`, and `.md` files** (zero executables or shell scripts) so browsers, SmartScreen, and antivirus scanners never block it.
 
 ### Option A: Vortex / Mod Organizer 2 (Nexus Mods FOMOD)
-1. Install **`GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`** in Vortex or MO2, pick your storefront (**Steam/Epic** or **Xbox/Game Pass**) and default UE4SS runtime profile in the FOMOD wizard, and **Deploy**.
+1. Install **`GWT_PerfOptimizer_v1.1.3_NexusFOMOD.zip`** in Vortex or MO2, pick your storefront (**Steam/Epic** or **Xbox/Game Pass**) and default UE4SS runtime profile in the FOMOD wizard, and **Deploy**.
 2. Copy `Engine.ini` and `Scalability.ini` from `<GameRoot>\GWT_PerfOptimizer_Toolkit\configs\presets\<preset>\` (plus `configs\qol\Input.ini` for raw mouse input) into your `Saved Games` config folder below.
 
 ### Option B: Manual Copy (Under 60 Seconds, Zero Scripts)

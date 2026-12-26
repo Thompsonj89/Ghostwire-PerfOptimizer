@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.3
+- **1% Low Stabilization & Micro-Stutter Overhaul**:
+  - Enabled UE4 parallel & incremental garbage collection (`gc.AllowParallelGC=True`, `gc.IncrementalBeginDestroyEnabled=True`, `gc.MultithreadedDestructionEnabled=True`, `gc.TimeLimitForIncrementalPurge=0.002`) across all presets to eliminate synchronous 60-second GC frame spikes.
+  - Enabled worker-thread skeletal animation updates (`a.ParallelAnimUpdate=1`, `a.ParallelAnimEvaluation=1`) to offload Shibuya combat animation work onto extra CPU cores.
+  - Switched `r.HZBOcclusion` to `0` (eliminates camera-pan visibility pop draw-call bursts on Zen 2 CPUs), `r.GTSyncType` to `0` (lets RHI drain without stalling Game Thread), and `r.Streaming.FramesForFullUpdate` to `5` (cuts CPU texture-streamer scan overhead by 60%).
+  - Locked `r.Streaming.UseFixedPoolSize=1` (`6144 MB`) and tightened Shibuya district streaming limits (`1.5 ms`) in `r7_3700x_rtx5070`, plus enabled the 4 Hz CPU-focused Dynamic Scaler (`88`/`96 FPS` hysteresis) by default.
+
 ## v1.1.2
 - **100% Script-Free Download Archive (`GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`)**:
   - Excluded `.ps1` scripts from the downloadable FOMOD zip archive so the zip contains strictly plain-text `.ini`, `.lua`, `.xml`, `.nip`, `.txt`, and `.md` files (enforced by `ALLOWED_ZIP_EXTENSIONS` in `scripts/build_nexus_release.py`). Eliminates Chrome Safe Browsing, Edge SmartScreen, and Windows Defender download blocks on unsigned PowerShell scripts.

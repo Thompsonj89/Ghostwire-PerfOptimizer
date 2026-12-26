@@ -10,7 +10,7 @@
 --   - Zero per-frame hooks; hot-reload safe
 -- ============================================================================
 
-local MOD_VERSION = "1.1.2"
+local MOD_VERSION = "1.1.3"
 
 -- Resolve mod base directory so require() works cleanly across UE4SS v2 and v3
 local function get_script_dir()

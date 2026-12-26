@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 DIST_ZIP = ROOT / "dist" / f"GWT_PerfOptimizer_v{VERSION}_NexusFOMOD.zip"
 BASE_CONFIG_LUA = ROOT / "ue4ss" / "Mods" / "GWT_PerfOptimizer" / "config.lua"
 FOMOD_CONFIGS_DIR = ROOT / "fomod" / "configs"
@@ -19,7 +19,7 @@ PRESET_DEFAULTS = {
     "balanced": {"target_fps": 60, "down": 54, "up": 63, "max_fps": 0, "adj_fog": "true"},
     "rt_optimized": {"target_fps": 60, "down": 54, "up": 63, "max_fps": 0, "adj_fog": "true"},
     "high_fps": {"target_fps": 120, "down": 108, "up": 124, "max_fps": 0, "adj_fog": "true"},
-    "r7_3700x_rtx5070": {"target_fps": 100, "down": 92, "up": 98, "max_fps": 100, "adj_fog": "false"},
+    "r7_3700x_rtx5070": {"target_fps": 100, "down": 88, "up": 96, "max_fps": 100, "adj_fog": "false"},
     "stutter_only": {"target_fps": 60, "down": 54, "up": 63, "max_fps": 0, "adj_fog": "true"},
 }
 

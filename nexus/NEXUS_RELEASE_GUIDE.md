@@ -1,6 +1,6 @@
 # Publishing `GWT_PerfOptimizer` on Nexus Mods
 
-Follow this checklist to publish `dist/GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip` cleanly on **Nexus Mods** (`https://www.nexusmods.com/ghostwiretokyo`).
+Follow this checklist to publish `dist/GWT_PerfOptimizer_v1.1.3_NexusFOMOD.zip` cleanly on **Nexus Mods** (`https://www.nexusmods.com/ghostwiretokyo`).
 
 ---
 
@@ -8,7 +8,7 @@ Follow this checklist to publish `dist/GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip` 
 - **Game:** Ghostwire: Tokyo
 - **Mod Name:** `GWT_PerfOptimizer - Performance, Stutter Fix, DLSS 310.x & QoL Overhaul`
 - **Category:** `Miscellaneous` *(or `Visuals` / `Utilities` — Nexus Ghostwire: Tokyo uses Miscellaneous or Utilities for engine/performance mods)*
-- **Version:** `1.1.2`
+- **Version:** `1.1.3`
 - **Summary (short tagline, <250 chars):**
   > Hybrid UE4 INI + UE4SS Lua performance, stutter fix, verified DLSS 310.x Transformer/DLAA upgrade toolkit, and QoL overhaul (raw mouse input, intro skip, HUD/rain toggles, custom FOV) for Steam, Epic & Game Pass.
 - **Description:** Copy and paste the full contents of `nexus/NEXUS_MODS_DESCRIPTION.bbcode` directly into Nexus Mods' BBCode editor.
@@ -27,9 +27,9 @@ Add the following as **Optional / Recommended** off-site requirements on Nexus M
 2. **NVIDIA Profile Inspector** *(Optional)* — `https://github.com/Orbmu2k/nvidiaProfileInspector/releases` *(Only needed if using the included `.nip` Transformer/DLAA profiles instead of the NVIDIA App)*
 
 ## 4. Main File Upload
-- Upload: **`dist/GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`**
+- Upload: **`dist/GWT_PerfOptimizer_v1.1.3_NexusFOMOD.zip`**
 - File Category: **Main Files**
-- File Name: `GWT_PerfOptimizer v1.1.2 (Script-Free FOMOD)`
+- File Name: `GWT_PerfOptimizer v1.1.3 (Script-Free FOMOD)`
 - File Description:
   > Full Vortex / MO2 FOMOD archive containing strictly plain-text INI, Lua, XML, and .nip files (zero scripts/executables, 0/70 VirusTotal clean). Supports Steam, Epic Games Store, and Xbox / PC Game Pass.
 
