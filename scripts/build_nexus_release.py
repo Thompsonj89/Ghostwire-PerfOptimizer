@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 DIST_ZIP = ROOT / "dist" / f"GWT_PerfOptimizer_v{VERSION}_NexusFOMOD.zip"
 BASE_CONFIG_LUA = ROOT / "ue4ss" / "Mods" / "GWT_PerfOptimizer" / "config.lua"
 FOMOD_CONFIGS_DIR = ROOT / "fomod" / "configs"

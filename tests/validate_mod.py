@@ -132,6 +132,13 @@ def main() -> int:
 
     for ps_path in sorted((ROOT / "installer").glob("*.ps1")):
         all_errors.extend(validate_powershell_braces(ps_path))
+        ps_text = ps_path.read_text(encoding="utf-8")
+        for forbidden_tok in ("Invoke-WebRequest", "DownloadFile", "ExecutionPolicy Bypass", "New-ItemProperty"):
+            if forbidden_tok in ps_text:
+                all_errors.append(f"{ps_path}: AV-triggering pattern forbidden in release script: '{forbidden_tok}'")
+
+    for bat_path in sorted((ROOT / "installer").glob("*.bat")):
+        all_errors.append(f"{bat_path}: .bat wrappers are disallowed to prevent Windows Defender false positives")
 
     for nip_path in sorted((ROOT / "dlss").glob("*.nip")):
         try:
@@ -157,7 +164,8 @@ def main() -> int:
     required_files = [
         ROOT / "README.md",
         ROOT / "CHANGELOG.md",
-        ROOT / "installer" / "Install.bat",
+        ROOT / "installer" / "Install-GWTPerfMod.ps1",
+        ROOT / "installer" / "Uninstall-GWTPerfMod.ps1",
         ROOT / "installer" / "Update-DLSS.ps1",
         ROOT / "dlss" / "DLSS_UPGRADE_GUIDE.md",
         ROOT / "dlss" / "GhostwireTokyo_DLSS_Latest_Transformer.nip",
@@ -185,7 +193,7 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    print("INI, PowerShell structure, .nip & FOMOD XML, and mod layout validation PASSED (0 errors).")
+    print("INI, PowerShell structure, AV-hygiene, .nip & FOMOD XML, and mod layout validation PASSED (0 errors).")
     return 0
 
 

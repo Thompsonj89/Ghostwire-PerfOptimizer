@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1
+- **Windows Defender / SmartScreen / VirusTotal Hygiene Fix**:
+  - Removed `installer/Install.bat` (batch wrappers invoking `powershell -ExecutionPolicy Bypass` commonly trigger antivirus dropper heuristics when downloaded inside `.zip` archives).
+  - Made `installer/Update-DLSS.ps1` 100% offline/local-only (removed automatic `Invoke-WebRequest` DLL download to `%TEMP%` and `HKLM` registry writes); it now verifies the `NVIDIA Corporation` Authenticode signature on a user-downloaded `nvngx_dlss.dll` in `Downloads\` or `dlss\` and backs up/restores safely.
+  - Added automated AV-hygiene checks to `tests/validate_mod.py` to prevent future false-positive triggers.
+
 ## v1.1.0
 - Added **Quality of Life (QoL) Suite**:
   - Raw Mouse Input fix (`configs/qol/Input.ini`: disables UE4 mouse smoothing and view acceleration, cleanly merged & uninstalled).

@@ -1,56 +1,30 @@
 <#
 .SYNOPSIS
-    Upgrades or restores Ghostwire: Tokyo's nvngx_dlss.dll using NVIDIA's official
-    DLSS SDK repository with Authenticode signature verification.
+    Safely installs or restores a user-provided NVIDIA nvngx_dlss.dll for
+    Ghostwire: Tokyo with Authenticode signature verification.
 .DESCRIPTION
-    Auto-detects Steam, Epic Games Store, and Xbox / PC Game Pass installs, backs up
-    the original nvngx_dlss.dll once, downloads the latest official signed NVIDIA
-    DLSS 310.x binary (or uses a local DLL via -CustomDlssDll), verifies the NVIDIA
-    Corporation digital signature, and replaces the game's outdated DLSS 2.x DLL.
-    Also provides optional toggles for NVIDIA's built-in DLSS status overlay.
+    Local-only helper (no network downloads, no registry writes).
+    Auto-detects Steam, Epic Games Store, and Xbox / PC Game Pass installs,
+    verifies that your downloaded nvngx_dlss.dll carries a valid "NVIDIA Corporation"
+    Authenticode digital signature, backs up the game's original DLL once, and
+    swaps in the verified file.
+
+    Download the latest official nvngx_dlss.dll directly from NVIDIA's GitHub SDK:
+    https://github.com/NVIDIA/DLSS/blob/main/lib/Windows_x86_64/rel/nvngx_dlss.dll
+    and place it in the dlss\ folder (or pass -SourceDll "C:\path\to\nvngx_dlss.dll").
 #>
 
 [CmdletBinding()]
 param(
     [string]$BinariesDir,
-    [string]$CustomDlssDll,
-    [switch]$Restore,
-    [switch]$EnableDlssOverlay,
-    [switch]$DisableDlssOverlay
+    [string]$SourceDll,
+    [switch]$Restore
 )
 
 $ErrorActionPreference = "Stop"
 
-$OfficialNvidiaDlssUrl = "https://github.com/NVIDIA/DLSS/raw/main/lib/Windows_x86_64/rel/nvngx_dlss.dll"
-$NgxRegPath = "HKLM:\SOFTWARE\NVIDIA Corporation\Global\NGXCore"
-
-function Set-DlssOverlay {
-    param([bool]$Enable)
-    try {
-        if (-not (Test-Path $NgxRegPath)) {
-            New-Item -Path $NgxRegPath -Force | Out-Null
-        }
-        $val = if ($Enable) { 1024 } else { 0 }
-        New-ItemProperty -Path $NgxRegPath -Name "ShowDlssIndicator" -PropertyType DWord -Value $val -Force | Out-Null
-        if ($Enable) {
-            Write-Host "[OK] Enabled NVIDIA DLSS debug indicator overlay (bottom-left in-game)." -ForegroundColor Green
-        } else {
-            Write-Host "[OK] Disabled NVIDIA DLSS debug indicator overlay." -ForegroundColor Green
-        }
-    } catch {
-        Write-Host "[ERROR] Toggling the DLSS overlay requires running PowerShell as Administrator." -ForegroundColor Red
-        throw
-    }
-}
-
-if ($EnableDlssOverlay) {
-    Set-DlssOverlay -Enable $true
-    if (-not $BinariesDir -and -not $CustomDlssDll -and -not $Restore) { return }
-}
-if ($DisableDlssOverlay) {
-    Set-DlssOverlay -Enable $false
-    if (-not $BinariesDir -and -not $CustomDlssDll -and -not $Restore) { return }
-}
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RepoRoot  = Split-Path -Parent $ScriptDir
 
 function Find-GameDlssDllPaths {
     param([string]$HintBinariesDir)
@@ -126,45 +100,51 @@ if ($Restore) {
     return
 }
 
-# Acquire & verify the new nvngx_dlss.dll
-$tempDownload = $null
-try {
-    if ($CustomDlssDll) {
-        if (-not (Test-Path $CustomDlssDll)) {
-            throw "Custom DLSS DLL not found: $CustomDlssDll"
+# Locate user-provided local nvngx_dlss.dll (no automatic internet downloads)
+if (-not $SourceDll) {
+    $candidates = @(
+        (Join-Path $RepoRoot "dlss\nvngx_dlss.dll"),
+        (Join-Path $ScriptDir "nvngx_dlss.dll"),
+        (Join-Path $env:USERPROFILE "Downloads\nvngx_dlss.dll")
+    )
+    foreach ($cand in $candidates) {
+        if (Test-Path $cand) {
+            $SourceDll = $cand
+            break
         }
-        $sourceDll = (Resolve-Path $CustomDlssDll).Path
-    } else {
-        $tempDownload = Join-Path $env:TEMP "gwt_nvngx_dlss_latest.dll"
-        Write-Host "Downloading latest official nvngx_dlss.dll from NVIDIA/DLSS GitHub SDK..." -ForegroundColor Cyan
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -Uri $OfficialNvidiaDlssUrl -OutFile $tempDownload -UseBasicParsing
-        $sourceDll = $tempDownload
-    }
-
-    $signer = Test-NvidiaSignature -DllPath $sourceDll
-    $newVer = Get-DllVersionString -DllPath $sourceDll
-    Write-Host "[OK] Verified NVIDIA digital signature -> DLSS v$newVer" -ForegroundColor Green
-
-    foreach ($targetDll in $targets) {
-        $oldVer = Get-DllVersionString -DllPath $targetDll
-        $origBak = "$targetDll.original.bak"
-        if (-not (Test-Path $origBak)) {
-            Copy-Item -Path $targetDll -Destination $origBak -Force
-            Write-Host "[OK] Backed up original DLSS v$oldVer to: $origBak" -ForegroundColor DarkCyan
-        }
-        Copy-Item -Path $sourceDll -Destination $targetDll -Force
-        Write-Host "[OK] Upgraded Ghostwire DLSS: v$oldVer -> v$newVer ($targetDll)" -ForegroundColor Green
-    }
-
-    Write-Host ""
-    Write-Host "Next step to activate the DLSS Transformer model (and optional DLAA):" -ForegroundColor Cyan
-    Write-Host "  - In NVIDIA App: Ghostwire: Tokyo -> DLSS Override - Model Presets = Latest"
-    Write-Host "    (and optionally DLSS Override - Super Resolution = DLAA for native 100% AA)"
-    Write-Host "  - OR import dlss\GhostwireTokyo_DLSS_Latest_DLAA.nip (or _Transformer.nip)"
-    Write-Host "    in NVIDIA Profile Inspector. See dlss\DLSS_UPGRADE_GUIDE.md for details."
-} finally {
-    if ($tempDownload -and (Test-Path $tempDownload)) {
-        Remove-Item -Path $tempDownload -Force -ErrorAction SilentlyContinue
     }
 }
+
+if (-not $SourceDll -or -not (Test-Path $SourceDll)) {
+    Write-Host "[INFO] No local nvngx_dlss.dll found to install." -ForegroundColor Yellow
+    Write-Host "       1. Download the official NVIDIA DLSS DLL from:" -ForegroundColor Cyan
+    Write-Host "          https://github.com/NVIDIA/DLSS/blob/main/lib/Windows_x86_64/rel/nvngx_dlss.dll"
+    Write-Host "          (Click the Download raw file button)"
+    Write-Host "       2. Leave it in your Downloads folder (or copy it into the mod's dlss\ folder),"
+    Write-Host "          then re-run: .\Update-DLSS.ps1"
+    Write-Host "       (Or use DLSS Swapper from GitHub: beeradmoore/dlss-swapper)" -ForegroundColor DarkCyan
+    return
+}
+
+$resolvedSource = (Resolve-Path $SourceDll).Path
+$null = Test-NvidiaSignature -DllPath $resolvedSource
+$newVer = Get-DllVersionString -DllPath $resolvedSource
+Write-Host "[OK] Verified NVIDIA Corporation digital signature -> DLSS v$newVer" -ForegroundColor Green
+
+foreach ($targetDll in $targets) {
+    $oldVer = Get-DllVersionString -DllPath $targetDll
+    $origBak = "$targetDll.original.bak"
+    if (-not (Test-Path $origBak)) {
+        Copy-Item -Path $targetDll -Destination $origBak -Force
+        Write-Host "[OK] Backed up original DLSS v$oldVer to: $origBak" -ForegroundColor DarkCyan
+    }
+    Copy-Item -Path $resolvedSource -Destination $targetDll -Force
+    Write-Host "[OK] Upgraded Ghostwire DLSS: v$oldVer -> v$newVer ($targetDll)" -ForegroundColor Green
+}
+
+Write-Host ""
+Write-Host "Next step to activate the DLSS Transformer model (and optional DLAA):" -ForegroundColor Cyan
+Write-Host "  - In NVIDIA App: Ghostwire: Tokyo -> DLSS Override - Model Presets = Latest"
+Write-Host "    (and optionally DLSS Override - Super Resolution = DLAA for native 100% AA)"
+Write-Host "  - OR import dlss\GhostwireTokyo_DLSS_Latest_DLAA.nip (or _Transformer.nip)"
+Write-Host "    in NVIDIA Profile Inspector. See dlss\DLSS_UPGRADE_GUIDE.md for details."

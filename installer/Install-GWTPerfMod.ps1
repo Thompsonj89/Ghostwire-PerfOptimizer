@@ -414,12 +414,12 @@ if ($BinariesDir -and (Test-Path $BinariesDir)) {
     }
 }
 
-# 8. Optional Verified NVIDIA DLSS Upgrade (DLSS 2.x -> Latest Official 310.x)
+# 8. Optional Local Verified NVIDIA DLSS Swap (Checks Downloads\ or dlss\ for nvngx_dlss.dll)
 if (-not $SkipDLSS -and $BinariesDir -and (Test-Path $BinariesDir)) {
     $doDlss = $UpdateDLSS.IsPresent
     if (-not $doDlss -and -not $NonInteractive) {
         Write-Host ""
-        $ans = Read-Host "Upgrade Ghostwire's outdated DLSS 2.x DLL to NVIDIA's latest official DLSS 310.x? (Y/n, default Y)"
+        $ans = Read-Host "Swap in a downloaded NVIDIA nvngx_dlss.dll (from Downloads\ or dlss\ folder) if present? (Y/n, default Y)"
         $doDlss = ($ans -eq "" -or $ans -match "^[Yy]")
     }
     if ($doDlss) {
@@ -428,8 +428,8 @@ if (-not $SkipDLSS -and $BinariesDir -and (Test-Path $BinariesDir)) {
             try {
                 & $dlssScript -BinariesDir $BinariesDir
             } catch {
-                Write-Host "[WARN] DLSS upgrade skipped due to error: $($_.Exception.Message)" -ForegroundColor Yellow
-                Write-Host "       You can re-run installer\Update-DLSS.ps1 anytime." -ForegroundColor Yellow
+                Write-Host "[WARN] DLSS swap skipped due to error: $($_.Exception.Message)" -ForegroundColor Yellow
+                Write-Host "       See dlss\DLSS_UPGRADE_GUIDE.md or run .\installer\Update-DLSS.ps1 anytime." -ForegroundColor Yellow
             }
         }
     }

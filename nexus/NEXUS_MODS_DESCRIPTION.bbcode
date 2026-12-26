@@ -18,7 +18,7 @@
   [/list]
 [*][b]Official Verified DLSS 310.x (Transformer Model + DLAA) Upgrade Toolkit:[/b]
   [list]
-  [*]Automatically backs up Ghostwire's outdated DLSS 2.x DLL and downloads NVIDIA's latest official [code]nvngx_dlss.dll[/code] from [url=https://github.com/NVIDIA/DLSS]NVIDIA/DLSS[/url] with cryptographic [b]NVIDIA Corporation[/b] Authenticode verification (no copyrighted binaries redistributed).
+  [*]100% offline &amp; VirusTotal-clean: download NVIDIA's official [code]nvngx_dlss.dll[/code] from [url=https://github.com/NVIDIA/DLSS]NVIDIA/DLSS[/url] (or use DLSS Swapper), then run [code]installer\Update-DLSS.ps1[/code] to cryptographically verify its [b]NVIDIA Corporation[/b] Authenticode signature and safely back up/swap the DLL (no copyrighted binaries redistributed and no background network downloads).
   [*]Includes ready-to-import NVIDIA Profile Inspector [code].nip[/code] profiles for the [b]Latest Transformer Model[/b] and [b]Force DLAA (100% native AI anti-aliasing)[/b], plus UE4 DLSS anti-ghosting CVars ([code]r.NGX.DLSS.AutoExposure=1[/code], [code]r.NGX.DLSS.Sharpness=0[/code]).
   [/list]
 [*][b]Quality of Life (QoL) Suite:[/b]
@@ -50,14 +50,13 @@
 [list=1]
 [*]Click [b]Mod Manager Download[/b] and run through the FOMOD installer to pick your storefront ([b]Steam/Epic[/b] or [b]Xbox/Game Pass[/b]) and default UE4SS runtime preset.
 [*]Deploy the mod in Vortex/MO2.
-[*][b]Important (INI, Mouse Fix, Intro Skip &amp; DLSS):[/b] Because mod managers cannot write to [code]%USERPROFILE%\Saved Games\[/code], open [code]<GameRoot>\GWT_PerfOptimizer_Toolkit\installer\[/code] and double-click [b]Install.bat[/b] to apply your matching [code]Engine.ini[/code], [code]Scalability.ini[/code], [code]Input.ini[/code], Intro Skip, and verified DLSS 310.x DLL upgrade!
+[*][b]Apply Saved Games INIs (Optional Helper or Manual Copy):[/b] Because mod managers cannot write to [code]%USERPROFILE%\Saved Games\[/code], either right-click [code]<GameRoot>\GWT_PerfOptimizer_Toolkit\installer\Install-GWTPerfMod.ps1[/code] → [b]Run with PowerShell[/b], or manually copy [code]Engine.ini[/code], [code]Scalability.ini[/code], and [code]Input.ini[/code] from [code]GWT_PerfOptimizer_Toolkit\configs\[/code] into your [code]Saved\Config\WindowsNoEditor\[/code] (or [code]WinGDK\[/code]) folder.
 [/list]
 
-[size=4][b]Option 2: Manual Installation[/b][/size]
+[size=4][b]Option 2: Manual Installation (Zero Scripts Required)[/b][/size]
 [list=1]
 [*]Launch [i]Ghostwire: Tokyo[/i] once so it generates its [code]Saved\Config[/code] folder, then exit.
-[*]Extract the archive anywhere and double-click [code]installer\Install.bat[/code].
-[*]Follow the prompts — the installer auto-detects your storefront, detects 64-bit GPU VRAM for [code]r.Streaming.PoolSize[/code], backs up originals, merges INI files non-destructively, installs the UE4SS Lua mod, applies QoL options, and upgrades DLSS.
+[*]Extract the archive and either copy the INI &amp; UE4SS files manually (see [code]README.md[/code]), or open PowerShell in the extracted folder and run [code].\installer\Install-GWTPerfMod.ps1[/code].
 [/list]
 
 [line]

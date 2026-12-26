@@ -35,28 +35,33 @@ A hybrid **INI Configuration + UE4SS Lua Runtime** optimization mod for *Ghostwi
 ## Quick Installation (Recommended)
 
 ### Option A: Vortex / Mod Organizer 2 (Nexus Mods FOMOD)
-1. Install **`GWT_PerfOptimizer_v1.1.0_NexusFOMOD.zip`** in Vortex or MO2 and choose your storefront (**Steam/Epic** or **Xbox/Game Pass**) and default UE4SS runtime profile in the FOMOD wizard.
-2. Deploy the mod, then double-click **`<GameRoot>\GWT_PerfOptimizer_Toolkit\installer\Install.bat`** once to apply the `Saved Games` INI presets (`Engine.ini`, `Scalability.ini`, `Input.ini`), Intro Skip, and verified DLSS 310.x DLL swap.
+1. Install **`GWT_PerfOptimizer_v1.1.1_NexusFOMOD.zip`** in Vortex or MO2 and choose your storefront (**Steam/Epic** or **Xbox/Game Pass**) and default UE4SS runtime profile in the FOMOD wizard.
+2. Deploy the mod, then apply the `Saved Games` INI presets either by:
+   - Right-clicking **`<GameRoot>\GWT_PerfOptimizer_Toolkit\installer\Install-GWTPerfMod.ps1`** → **Run with PowerShell**, **or**
+   - Copying `Engine.ini`, `Scalability.ini`, and `Input.ini` manually (see Manual Installation below).
 
-### Option B: Manual / Standalone Installer
+### Option B: Manual / PowerShell Helper (No `.bat` files, 100% offline & local)
 1. Launch *Ghostwire: Tokyo* at least once so it generates its `Saved\Config` folder, then exit the game.
 2. *(For runtime hotkeys, level-load enforcement, dynamic scaling & runtime QoL)* Download **UE4SS v3.x** from [RE-UE4SS Releases](https://github.com/UE4SS-RE/RE-UE4SS/releases) and extract it next to `GWT.exe`:
    - **Steam**: `<SteamLibrary>\steamapps\common\Ghostwire Tokyo\Snowfall\Binaries\Win64\`
    - **Epic Games**: `<EpicGames>\GhostwireTokyo\Snowfall\Binaries\Win64\`
    - **Xbox / PC Game Pass**: `<XboxGames>\Ghostwire- Tokyo\Content\Snowfall\Binaries\WinGDK\`
-3. Double-click **`installer\Install.bat`** (or run `installer\Install-GWTPerfMod.ps1` in PowerShell).
+3. Extract the zip and either copy files manually (below) or open **PowerShell** in the extracted folder and run:
+   ```powershell
+   .\installer\Install-GWTPerfMod.ps1
+   ```
    - Auto-detects your storefront config folder, `GWT.exe` binaries folder, and 64-bit GPU VRAM (`r.Streaming.PoolSize`).
    - Backs up originals and non-destructively merges `Engine.ini`, `Scalability.ini`, and optional raw mouse `Input.ini`.
-   - Installs the UE4SS Lua mod, optionally skips the 5 Bethesda/Tango startup intro `.bk2` logos, and optionally upgrades `nvngx_dlss.dll` to NVIDIA's latest signed DLSS 310.x.
+   - Installs the UE4SS Lua mod, optionally skips the 5 Bethesda/Tango startup intro `.bk2` logos, and optionally swaps in a locally downloaded official NVIDIA `nvngx_dlss.dll` after verifying its signature.
 
 ### CLI / Unattended Install Example
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\Install-GWTPerfMod.ps1 -Preset r7_3700x_rtx5070 -ApplyMouseFix -SkipIntroMovies -UpdateDLSS -NonInteractive
+.\installer\Install-GWTPerfMod.ps1 -Preset r7_3700x_rtx5070 -ApplyMouseFix -SkipIntroMovies -UpdateDLSS -NonInteractive
 ```
 
 ---
 
-## Manual Installation
+## Manual Installation (Zero Scripts Needed)
 
 ### 1. INI Configs (Works without UE4SS)
 Copy `Engine.ini` and `Scalability.ini` from `configs\presets\<preset>\` (and optionally `configs\qol\Input.ini` for raw mouse input) into your storefront's config directory (append to existing files if they already have `[Core.System]` entries):
@@ -96,12 +101,12 @@ All hotkeys can be customized or disabled in `ue4ss\Mods\GWT_PerfOptimizer\confi
 
 *Ghostwire: Tokyo* ships with an outdated **DLSS 2.x** DLL (`nvngx_dlss.dll`) that causes noticeable blur and dark-scene trailing. This mod fixes that cleanly without Frame Generation:
 
-1. **Automated Verified DLL Swap**: `installer\Install.bat` (or standalone `installer\Update-DLSS.ps1`) backs up your original `nvngx_dlss.dll`, downloads the latest official **DLSS 310.x** binary directly from NVIDIA's GitHub DLSS SDK, verifies the `NVIDIA Corporation` Authenticode signature, and swaps it in automatically.
+1. **Local Verified DLL Swap**: Download NVIDIA's official `nvngx_dlss.dll` from [NVIDIA/DLSS on GitHub](https://github.com/NVIDIA/DLSS/blob/main/lib/Windows_x86_64/rel/nvngx_dlss.dll) (or use [DLSS Swapper](https://github.com/beeradmoore/dlss-swapper)), then run `.\installer\Update-DLSS.ps1` (verifies the `NVIDIA Corporation` Authenticode signature and backs up your original DLL).
 2. **UE4 Anti-Ghosting CVars**: All `Engine.ini` presets and UE4SS Lua profiles automatically enforce `r.NGX.DLSS.AutoExposure=1`, `r.NGX.DLSS.EnableAutoExposure=1`, `r.NGX.DLSS.DilateMotionVectors=1`, and `r.NGX.DLSS.Sharpness=0`.
 3. **Transformer Model + Optional DLAA**:
    - In **NVIDIA App**: set **DLSS Override - Model Presets = Latest** (and optionally **Super Resolution = DLAA (100%)** on RTX 5070 for native-resolution AI anti-aliasing).
    - Or import **`dlss\GhostwireTokyo_DLSS_Latest_DLAA.nip`** (or **`GhostwireTokyo_DLSS_Latest_Transformer.nip`**) in **NVIDIA Profile Inspector**.
-   - See [dlss/DLSS_UPGRADE_GUIDE.md](dlss/DLSS_UPGRADE_GUIDE.md) for full steps and overlay verification.
+   - See [dlss/DLSS_UPGRADE_GUIDE.md](dlss/DLSS_UPGRADE_GUIDE.md) for full steps.
 
 ---
 

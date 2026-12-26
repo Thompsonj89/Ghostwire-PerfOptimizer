@@ -2,25 +2,28 @@
 
 *Ghostwire: Tokyo* ships with an outdated **DLSS 2.x** DLL (`nvngx_dlss.dll`) that causes noticeable blurriness, shimmer, and dark-scene ghosting/trailing. Upgrading to NVIDIA's latest **DLSS 310.x Transformer model (DLSS 4 / 4.5)** dramatically sharpens fine edges, wet streets, rain, and hair with **zero Frame Generation** required.
 
-Because NVIDIA's `nvngx_dlss.dll` is proprietary software, this mod does **not** redistribute NVIDIA's binary inside the zip archive. Instead, our installer automates the upgrade safely from NVIDIA's official GitHub DLSS SDK and cryptographically verifies the `NVIDIA Corporation` Authenticode signature before swapping the file.
+Because NVIDIA's `nvngx_dlss.dll` is proprietary software (and to keep this mod 100% offline and Windows Defender / VirusTotal clean), this mod does **not** bundle or auto-download binaries. Instead, you grab the official DLL straight from NVIDIA (or use DLSS Swapper), and our local helper verifies its signature and backs up your original DLL.
 
 ---
 
 ## Step 1: Swap `nvngx_dlss.dll` to Latest Official NVIDIA DLSS 310.x
 
-Run **`installer\Install.bat`** (choose **Yes** when asked to update DLSS), **or** run the standalone DLSS updater directly:
+Choose **either** of these clean methods:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\Update-DLSS.ps1
-```
+### Option A: Official NVIDIA GitHub SDK + Local Verifier (Recommended)
+1. Download the official **`nvngx_dlss.dll`** directly from NVIDIA's public DLSS SDK on GitHub:
+   `https://github.com/NVIDIA/DLSS/blob/main/lib/Windows_x86_64/rel/nvngx_dlss.dll` *(click **Download raw file**)*
+2. Leave `nvngx_dlss.dll` in your Windows `Downloads` folder (or copy it into this mod's `dlss\` folder).
+3. Right-click **`installer\Update-DLSS.ps1`** → **Run with PowerShell** (or run `.\installer\Update-DLSS.ps1` from PowerShell).
+   - Verifies the Authenticode digital signature (`Valid` + `NVIDIA Corporation`).
+   - Backs up your original DLL once as `nvngx_dlss.dll.original.bak`.
+   - Copies the verified DLL into `<GameRoot>\Engine\Plugins\Runtime\Nvidia\DLSS\Binaries\ThirdParty\Win64\nvngx_dlss.dll`.
 
-What this does automatically across Steam, Epic Games Store, and Xbox / PC Game Pass:
-1. Locates `<GameRoot>\Engine\Plugins\Runtime\Nvidia\DLSS\Binaries\ThirdParty\Win64\nvngx_dlss.dll`.
-2. Backs up the original DLL once as `nvngx_dlss.dll.original.bak`.
-3. Downloads the latest signed `nvngx_dlss.dll` from NVIDIA's official SDK repository (`https://github.com/NVIDIA/DLSS/raw/main/lib/Windows_x86_64/rel/nvngx_dlss.dll`).
-4. Verifies the Authenticode digital signature (`Valid` + `NVIDIA Corporation`) before replacing the game file.
+### Option B: Manual Copy or DLSS Swapper
+- **Manual**: Back up `<GameRoot>\Engine\Plugins\Runtime\Nvidia\DLSS\Binaries\ThirdParty\Win64\nvngx_dlss.dll` and replace it with the downloaded NVIDIA `nvngx_dlss.dll`.
+- **DLSS Swapper**: Use the open-source [DLSS Swapper](https://github.com/beeradmoore/dlss-swapper) desktop app and select the latest `310.x` DLSS version for *Ghostwire: Tokyo*.
 
-> **To revert anytime:** Run `Update-DLSS.ps1 -Restore` (or `Uninstall-GWTPerfMod.ps1`).
+> **To revert anytime:** Run `.\installer\Update-DLSS.ps1 -Restore` (or `Uninstall-GWTPerfMod.ps1`).
 
 ---
 
@@ -29,9 +32,9 @@ What this does automatically across Steam, Epic Games Store, and Xbox / PC Game 
 Swapping `nvngx_dlss.dll` alone isn't enough — *Ghostwire: Tokyo*'s 2022 UE4 plugin does not request the newer **Transformer model** preset (Preset K / L / M) by itself, and the in-game menu has no native **DLAA** option. Choose **either** method below:
 
 ### Method A: NVIDIA App (Easiest on RTX 5070)
-1. Open **NVIDIA App** -> **Graphics** -> **Program Settings** -> select **Ghostwire: Tokyo** (`GWT.exe`).
-2. Set **DLSS Override - Model Presets** -> **Latest** (activates the Transformer AI model).
-3. *(Recommended for RTX 5070 @ 100 FPS native)* Set **DLSS Override - Super Resolution** -> **DLAA (100%)** for native-resolution AI anti-aliasing, or leave on **DLSS Quality** in-game if playing at 4K.
+1. Open **NVIDIA App** → **Graphics** → **Program Settings** → select **Ghostwire: Tokyo** (`GWT.exe`).
+2. Set **DLSS Override - Model Presets** → **Latest** (activates the Transformer AI model).
+3. *(Recommended for RTX 5070 @ 100 FPS native)* Set **DLSS Override - Super Resolution** → **DLAA (100%)** for native-resolution AI anti-aliasing, or leave on **DLSS Quality** in-game if playing at 4K.
 4. Keep **Smooth Motion / Frame Generation OFF** for pure native 100 FPS latency.
 
 ### Method B: NVIDIA Profile Inspector (`.nip` Profiles Included)
@@ -55,14 +58,8 @@ If NVIDIA App doesn't list *Ghostwire: Tokyo* (common on Xbox Game Pass / Epic b
 
 ---
 
-## Step 4: Verify It's Active (NVIDIA DLSS Overlay)
+## Step 4: Verify It's Active (Optional NVIDIA DLSS Overlay)
 
-To confirm in-game that Ghostwire is running DLSS `310.x` + Transformer Preset (`K`/`M`) + DLAA/Quality, toggle NVIDIA's built-in DLSS status indicator (requires Admin PowerShell):
-
-```powershell
-# Enable bottom-left DLSS version & preset overlay
-powershell -ExecutionPolicy Bypass -File .\installer\Update-DLSS.ps1 -EnableDlssOverlay
-
-# Turn it back off once verified
-powershell -ExecutionPolicy Bypass -File .\installer\Update-DLSS.ps1 -DisableDlssOverlay
-```
+To confirm in-game that Ghostwire is running DLSS `310.x` + Transformer Preset (`K`/`M`) + DLAA/Quality, use NVIDIA's official overlay toggle from the `NVIDIA/DLSS` SDK (`utils/dlss_indicator_enable.reg` / `dlss_indicator_disable.reg`) or in `regedit`:
+- Key: `HKEY_LOCAL_MACHINE\SOFTWARE\NVIDIA Corporation\Global\NGXCore`
+- DWORD (32-bit): `ShowDlssIndicator` = `400` (Hex) / `1024` (Decimal) to show, `0` to hide.

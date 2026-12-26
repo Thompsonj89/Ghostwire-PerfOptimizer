@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-    <moduleName>Ghostwire: Tokyo - GWT_PerfOptimizer v1.1.0</moduleName>
+    <moduleName>Ghostwire: Tokyo - GWT_PerfOptimizer v1.1.1</moduleName>
 
     <!-- Always deploy the INI presets, DLSS .nip profiles, and Windows installer toolkit
-         into <GameRoot>\GWT_PerfOptimizer_Toolkit so Vortex/MO2 users can run Install.bat
-         to apply Saved Games INI tweaks, Raw Mouse Input fix, Intro Skip, and DLSS 310.x swap. -->
+         into <GameRoot>\GWT_PerfOptimizer_Toolkit so Vortex/MO2 users can run
+         Install-GWTPerfMod.ps1 (or copy INIs manually) for Saved Games INI tweaks,
+         Raw Mouse Input fix, Intro Skip, and local DLSS 310.x swap. -->
     <requiredInstallFiles>
         <folder source="configs" destination="GWT_PerfOptimizer_Toolkit\configs" priority="0" />
         <folder source="dlss" destination="GWT_PerfOptimizer_Toolkit\dlss" priority="0" />
@@ -39,7 +40,7 @@
                             </typeDescriptor>
                         </plugin>
                         <plugin name="Toolkit &amp; INI Presets Only (Skip UE4SS Mod)">
-                            <description>Installs only GWT_PerfOptimizer_Toolkit (INI presets, DLSS 310.x updater, .nip profiles, Raw Mouse fix, Intro Skip). Run GWT_PerfOptimizer_Toolkit\installer\Install.bat after deployment.</description>
+                            <description>Installs only GWT_PerfOptimizer_Toolkit (INI presets, local DLSS verifier, .nip profiles, Raw Mouse fix, Intro Skip). Right-click GWT_PerfOptimizer_Toolkit\installer\Install-GWTPerfMod.ps1 -> Run with PowerShell (or copy INIs manually).</description>
                             <conditionFlags>
                                 <flag name="storefront">none</flag>
                             </conditionFlags>
