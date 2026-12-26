@@ -1,0 +1,89 @@
+[center][size=6][b]Ghostwire: Tokyo — Performance, Stutter Fix, DLSS Upgrade &amp; QoL Overhaul (GWT_PerfOptimizer)[/b][/size]
+[size=3]Hybrid UE4 INI + UE4SS Lua Runtime Mod • Supports [b]Steam[/b], [b]Epic Games Store[/b], &amp; [b]Xbox / PC Game Pass[/b][/size][/center]
+
+[line]
+
+[size=5][b]Overview[/b][/size]
+[b]GWT_PerfOptimizer[/b] is a modular performance, frame-pacing, anti-aliasing, and Quality of Life overhaul for [i]Ghostwire: Tokyo[/i] (Unreal Engine 4 / DX12). Unlike static [code]Engine.ini[/code] tweaks that get silently overwritten by in-game menus or level transitions, this mod pairs tuned [code]Engine.ini[/code] + [code]Scalability.ini[/code] presets with a lightweight, zero-per-frame-hook [b]UE4SS Lua runtime script[/b] that locks CVars across level loads and adds live hotkeys and optional dynamic scaling.
+
+[size=5][b]Key Features[/b][/size]
+[list]
+[*][b]Stutter &amp; Frame-Pacing Overhaul:[/b] Enables UE4's async loading thread, caps per-frame level-streaming actor/component update budgets, enables DX12 driver-optimized PSO disk caching, amortizes CPU-to-GPU texture uploads, and smooths garbage collection.
+[*][b]4 Tailored Performance Presets (No Frame Generation Needed):[/b]
+  [list]
+  [*][b]Balanced:[/b] Stutter fix + high FPS with minimal visual loss (RT Off, crisp SSR/AO).
+  [*][b]RT Optimized:[/b] Keeps wet-street Ray Tracing reflections while cutting RT overhead 25–40% via BVH distance/angle culling, roughness cutoffs, and 65% denoised RT reflections.
+  [*][b]High FPS:[/b] Targets 120–165 Hz displays and mid-range GPUs with low visual compromise.
+  [*][b]CPU-Light Native 100 FPS ([code]r7_3700x_rtx5070[/code]):[/b] Built for older/Zen 2 CPUs paired with fast GPUs — relieves Game/Render thread draw-call bottlenecks (8C/16T parallelization, 3 shadow cascades, URO animation throttling, HZB occlusion) while keeping full-res SSR, 2048px shadows, and high GPU fidelity.
+  [/list]
+[*][b]Official Verified DLSS 310.x (Transformer Model + DLAA) Upgrade Toolkit:[/b]
+  [list]
+  [*]Automatically backs up Ghostwire's outdated DLSS 2.x DLL and downloads NVIDIA's latest official [code]nvngx_dlss.dll[/code] from [url=https://github.com/NVIDIA/DLSS]NVIDIA/DLSS[/url] with cryptographic [b]NVIDIA Corporation[/b] Authenticode verification (no copyrighted binaries redistributed).
+  [*]Includes ready-to-import NVIDIA Profile Inspector [code].nip[/code] profiles for the [b]Latest Transformer Model[/b] and [b]Force DLAA (100% native AI anti-aliasing)[/b], plus UE4 DLSS anti-ghosting CVars ([code]r.NGX.DLSS.AutoExposure=1[/code], [code]r.NGX.DLSS.Sharpness=0[/code]).
+  [/list]
+[*][b]Quality of Life (QoL) Suite:[/b]
+  [list]
+  [*][b]Raw Mouse Input Fix:[/b] Disables UE4 mouse smoothing &amp; view acceleration in [code]Input.ini[/code].
+  [*][b]Skip Startup Intro Videos:[/b] Safely renames only the 5 Bethesda/Tango startup logo [code].bk2[/code] files (never touches story cutscenes) and restores them on uninstall.
+  [*][b]Runtime QoL Controls:[/b] Custom FOV override, optional vignette/DoF/bloom toggles, live HUD toggle ([b]Ctrl+F10[/b]), and live heavy rain/VFX particle reduction toggle ([b]Ctrl+F11[/b]).
+  [/list]
+[*][b]Zero-Overhead UE4SS Runtime Engine:[/b] Caches [code]KismetSystemLibrary[/code] and [code]PlayerController[/code] (never calls [code]FindFirstOf[/code] in a loop), deduplicates unchanged CVars, supports hot-reload, and includes an optional 4 Hz EMA Dynamic FPS Scaler ([b]Ctrl+F8[/b]).
+[/list]
+
+[line]
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*][b]INI Tweaks, Mouse Fix, Intro Skip, &amp; DLSS Upgrade:[/b] No external requirements!
+[*][b]UE4SS Lua Runtime Features (Level-Load Lock, Hotkeys, Dynamic Scaler, Runtime QoL):[/b] [url=https://github.com/UE4SS-RE/RE-UE4SS/releases]RE-UE4SS v3.x[/url] extracted next to [code]GWT.exe[/code]:
+  [list]
+  [*][b]Steam / Epic:[/b] [code]<GameRoot>\Snowfall\Binaries\Win64\[/code]
+  [*][b]Xbox / PC Game Pass:[/b] [code]<GameRoot>\Content\Snowfall\Binaries\WinGDK\[/code]
+  [/list]
+[/list]
+
+[line]
+
+[size=5][b]Installation[/b][/size]
+
+[size=4][b]Option 1: Vortex / Mod Organizer 2 (FOMOD Wizard)[/b][/size]
+[list=1]
+[*]Click [b]Mod Manager Download[/b] and run through the FOMOD installer to pick your storefront ([b]Steam/Epic[/b] or [b]Xbox/Game Pass[/b]) and default UE4SS runtime preset.
+[*]Deploy the mod in Vortex/MO2.
+[*][b]Important (INI, Mouse Fix, Intro Skip &amp; DLSS):[/b] Because mod managers cannot write to [code]%USERPROFILE%\Saved Games\[/code], open [code]<GameRoot>\GWT_PerfOptimizer_Toolkit\installer\[/code] and double-click [b]Install.bat[/b] to apply your matching [code]Engine.ini[/code], [code]Scalability.ini[/code], [code]Input.ini[/code], Intro Skip, and verified DLSS 310.x DLL upgrade!
+[/list]
+
+[size=4][b]Option 2: Manual Installation[/b][/size]
+[list=1]
+[*]Launch [i]Ghostwire: Tokyo[/i] once so it generates its [code]Saved\Config[/code] folder, then exit.
+[*]Extract the archive anywhere and double-click [code]installer\Install.bat[/code].
+[*]Follow the prompts — the installer auto-detects your storefront, detects 64-bit GPU VRAM for [code]r.Streaming.PoolSize[/code], backs up originals, merges INI files non-destructively, installs the UE4SS Lua mod, applies QoL options, and upgrades DLSS.
+[/list]
+
+[line]
+
+[size=5][b]In-Game Hotkeys (UE4SS)[/b][/size]
+Customize or disable any hotkey in [code]ue4ss\Mods\GWT_PerfOptimizer\config.lua[/code]:
+[list]
+[*][b]Ctrl + F5[/b] — Force re-apply active profile immediately
+[*][b]Ctrl + F6[/b] — Cycle profile ([code]r7_3700x_rtx5070[/code] → [code]balanced[/code] → [code]rt_optimized[/code] → [code]high_fps[/code] → [code]stutter_only[/code])
+[*][b]Ctrl + F7[/b] — Toggle optimized Ray Tracing reflections ON / OFF live
+[*][b]Ctrl + F8[/b] — Toggle Dynamic FPS Quality Scaler ON / OFF
+[*][b]Ctrl + F9[/b] — Toggle UE4 FPS &amp; Frame-Time overlay ([code]stat fps[/code] + [code]stat unit[/code])
+[*][b]Ctrl + F10[/b] — Toggle HUD visibility
+[*][b]Ctrl + F11[/b] — Toggle reduced rain &amp; heavy VFX particle density
+[/list]
+
+[line]
+
+[size=5][b]Uninstallation[/b][/size]
+Run [code]installer\Uninstall-GWTPerfMod.ps1[/code] (and disable in Vortex/MO2 if installed via a mod manager). It cleanly strips only mod-managed INI blocks (preserving your other settings), removes the UE4SS mod, restores startup intro [code].bk2[/code] videos, and restores your original [code]nvngx_dlss.dll[/code] backup.
+
+[line]
+
+[size=5][b]Compatibility &amp; Permissions[/b][/size]
+[list]
+[*]100% compatible with save files, [i]The Spider's Thread[/i] update, and texture/cosmetic [code].pak[/code] mods.
+[*]Does [b]not[/b] redistribute any copyrighted NVIDIA or UE4SS binaries.
+[*]Safe to share/modify with attribution. Do not re-upload unmodified archives to other sites.
+[/list]

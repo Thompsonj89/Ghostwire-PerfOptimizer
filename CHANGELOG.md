@@ -1,0 +1,22 @@
+# Changelog
+
+## v1.1.0
+- Added **Quality of Life (QoL) Suite**:
+  - Raw Mouse Input fix (`configs/qol/Input.ini`: disables UE4 mouse smoothing and view acceleration, cleanly merged & uninstalled).
+  - Safe Startup Intro Video Skip (`Install-GWTPerfMod.ps1` / `Uninstall-GWTPerfMod.ps1` renames/restores only the 5 Bethesda & Tango logo `.bk2` files).
+  - UE4SS runtime QoL module (`Scripts/qol_tweaks.lua`): custom FOV override, optional vignette/DoF/bloom toggles, live HUD toggle (`Ctrl+F10`), and live rain/VFX particle density reduction toggle (`Ctrl+F11`).
+- Added **Nexus Mods Distribution Support**:
+  - Vortex & Mod Organizer 2 **FOMOD Installer** (`fomod/info.xml`, `fomod/ModuleConfig.xml`) with Storefront & Preset selection plus automatic toolkit deployment.
+  - Ready-to-publish Nexus Mods BBCode page (`nexus/NEXUS_MODS_DESCRIPTION.bbcode`), release guide (`nexus/NEXUS_RELEASE_GUIDE.md`), and automated FOMOD build script (`scripts/build_nexus_release.py`).
+
+## v1.0.0
+- Initial release of **GWT_PerfOptimizer** for *Ghostwire: Tokyo* (Steam, Epic Games Store, and Xbox / PC Game Pass).
+- Added 4 UE4.26/4.27 INI configuration presets (`r7_3700x_rtx5070` 100 FPS preset, `balanced`, `rt_optimized`, `high_fps`) with paired `Engine.ini` and `Scalability.ini` overrides.
+- Added UE4SS Lua runtime mod (`GWT_PerfOptimizer`) with:
+  - Game-thread safe CVar execution engine with cached `KismetSystemLibrary` and `PlayerController` lookup.
+  - Automatic profile re-enforcement across level loads (`PlayerController:ClientRestart`).
+  - Stutter-free 4-tier Dynamic FPS Quality Scaler using 4 Hz `GetWorldDeltaSeconds` polling, EMA smoothing, and hysteresis.
+  - Live hotkeys (`Ctrl+F5` through `Ctrl+F9`) and hot-reload safety.
+- Added verified NVIDIA DLSS updater (`installer/Update-DLSS.ps1` + installer/uninstaller integration) that downloads the latest official `nvngx_dlss.dll` from NVIDIA's GitHub SDK, checks Authenticode signature (`NVIDIA Corporation`), and backs up/restores the original DLL.
+- Added NVIDIA Profile Inspector `.nip` profiles (`dlss/GhostwireTokyo_DLSS_Latest_Transformer.nip`, `dlss/GhostwireTokyo_DLSS_Latest_DLAA.nip`) and UE4 DLSS anti-ghosting CVars (`r.NGX.DLSS.AutoExposure=1`, `r.NGX.DLSS.Sharpness=0`).
+- Added interactive/CLI PowerShell installer (`Install.bat` / `Install-GWTPerfMod.ps1`) with 64-bit GPU VRAM detection, non-destructive INI merging, automatic backups, and clean uninstaller (`Uninstall-GWTPerfMod.ps1`).

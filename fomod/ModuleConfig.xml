@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+    <moduleName>Ghostwire: Tokyo - GWT_PerfOptimizer v1.1.0</moduleName>
+
+    <!-- Always deploy the INI presets, DLSS .nip profiles, and Windows installer toolkit
+         into <GameRoot>\GWT_PerfOptimizer_Toolkit so Vortex/MO2 users can run Install.bat
+         to apply Saved Games INI tweaks, Raw Mouse Input fix, Intro Skip, and DLSS 310.x swap. -->
+    <requiredInstallFiles>
+        <folder source="configs" destination="GWT_PerfOptimizer_Toolkit\configs" priority="0" />
+        <folder source="dlss" destination="GWT_PerfOptimizer_Toolkit\dlss" priority="0" />
+        <folder source="installer" destination="GWT_PerfOptimizer_Toolkit\installer" priority="0" />
+        <folder source="ue4ss" destination="GWT_PerfOptimizer_Toolkit\ue4ss" priority="0" />
+        <file source="README.md" destination="GWT_PerfOptimizer_Toolkit\README.md" priority="0" />
+        <file source="CHANGELOG.md" destination="GWT_PerfOptimizer_Toolkit\CHANGELOG.md" priority="0" />
+    </requiredInstallFiles>
+
+    <installSteps order="Explicit">
+        <installStep name="1. Select Storefront (UE4SS Lua Mod)">
+            <optionalFileGroups order="Explicit">
+                <group name="PC Storefront / Binary Folder" type="SelectExactlyOne">
+                    <plugins order="Explicit">
+                        <plugin name="Steam / Epic Games Store (Win64)">
+                            <description>Deploys the UE4SS Lua runtime mod (level-load CVar lock, hotkeys, dynamic FPS scaler, QoL toggles) to Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer. Requires UE4SS v3.x installed next to GWT.exe.</description>
+                            <conditionFlags>
+                                <flag name="storefront">win64</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Recommended" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="Xbox / PC Game Pass (WinGDK)">
+                            <description>Deploys the UE4SS Lua runtime mod to Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer. Requires UE4SS v3.x installed next to GWT.exe.</description>
+                            <conditionFlags>
+                                <flag name="storefront">wingdk</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="Toolkit &amp; INI Presets Only (Skip UE4SS Mod)">
+                            <description>Installs only GWT_PerfOptimizer_Toolkit (INI presets, DLSS 310.x updater, .nip profiles, Raw Mouse fix, Intro Skip). Run GWT_PerfOptimizer_Toolkit\installer\Install.bat after deployment.</description>
+                            <conditionFlags>
+                                <flag name="storefront">none</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                    </plugins>
+                </group>
+            </optionalFileGroups>
+        </installStep>
+
+        <installStep name="2. Select Default Performance Preset">
+            <visible>
+                <dependencies operator="Or">
+                    <flagDependency flag="storefront" value="win64" />
+                    <flagDependency flag="storefront" value="wingdk" />
+                </dependencies>
+            </visible>
+            <optionalFileGroups order="Explicit">
+                <group name="Default UE4SS Runtime Profile" type="SelectExactlyOne">
+                    <plugins order="Explicit">
+                        <plugin name="Balanced (Minimal Visual Loss, RT Off)">
+                            <description>Recommended general-purpose preset: fixes traversal/PSO stutter, optimizes Volumetric Fog, cleans post-processing, and keeps crisp rasterized SSR/AO.</description>
+                            <conditionFlags>
+                                <flag name="preset">balanced</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Recommended" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="RT Optimized (Tuned Ray Tracing Reflections)">
+                            <description>Keeps wet-street Ray Tracing reflections while cutting RT cost 25-40% via BVH distance/angle culling, roughness cutoff, and 65% denoised RT reflections.</description>
+                            <conditionFlags>
+                                <flag name="preset">rt_optimized</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="High FPS (120+ Hz / Mid-Range GPUs)">
+                            <description>Aggressive smoothness preset with GridPixelSize=16 Volumetric Fog, 3x 1536px shadow cascades, and gentle LOD trimming.</description>
+                            <conditionFlags>
+                                <flag name="preset">high_fps</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="CPU-Light Native 100 FPS (Ryzen 7 3700X + RTX 5070)">
+                            <description>Eliminates CPU draw-call &amp; BVH bottlenecks for Zen 2 / older CPUs paired with fast GPUs while keeping full-res SSR, 2048px shadows, and high GPU fidelity.</description>
+                            <conditionFlags>
+                                <flag name="preset">r7_3700x_rtx5070</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="Stutter Fix Only (Vanilla Visuals)">
+                            <description>Applies streaming, threading, and DLSS anti-ghosting fixes without altering any graphical quality settings.</description>
+                            <conditionFlags>
+                                <flag name="preset">stutter_only</flag>
+                            </conditionFlags>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                    </plugins>
+                </group>
+            </optionalFileGroups>
+        </installStep>
+    </installSteps>
+
+    <conditionalFileInstalls>
+        <patterns>
+            <!-- Base UE4SS Lua Mod files for Steam / Epic (Win64) -->
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="win64" />
+                </dependencies>
+                <files>
+                    <folder source="ue4ss\Mods\GWT_PerfOptimizer" destination="Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer" priority="0" />
+                </files>
+            </pattern>
+            <!-- Base UE4SS Lua Mod files for Xbox / Game Pass (WinGDK) -->
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="wingdk" />
+                </dependencies>
+                <files>
+                    <folder source="ue4ss\Mods\GWT_PerfOptimizer" destination="Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer" priority="0" />
+                </files>
+            </pattern>
+
+            <!-- Preset-specific config.lua overrides (Win64) -->
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="win64" />
+                    <flagDependency flag="preset" value="balanced" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_balanced.lua" destination="Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="win64" />
+                    <flagDependency flag="preset" value="rt_optimized" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_rt_optimized.lua" destination="Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="win64" />
+                    <flagDependency flag="preset" value="high_fps" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_high_fps.lua" destination="Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="win64" />
+                    <flagDependency flag="preset" value="r7_3700x_rtx5070" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_r7_3700x_rtx5070.lua" destination="Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="win64" />
+                    <flagDependency flag="preset" value="stutter_only" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_stutter_only.lua" destination="Snowfall\Binaries\Win64\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+
+            <!-- Preset-specific config.lua overrides (WinGDK) -->
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="wingdk" />
+                    <flagDependency flag="preset" value="balanced" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_balanced.lua" destination="Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="wingdk" />
+                    <flagDependency flag="preset" value="rt_optimized" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_rt_optimized.lua" destination="Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="wingdk" />
+                    <flagDependency flag="preset" value="high_fps" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_high_fps.lua" destination="Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="wingdk" />
+                    <flagDependency flag="preset" value="r7_3700x_rtx5070" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_r7_3700x_rtx5070.lua" destination="Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+            <pattern>
+                <dependencies operator="And">
+                    <flagDependency flag="storefront" value="wingdk" />
+                    <flagDependency flag="preset" value="stutter_only" />
+                </dependencies>
+                <files>
+                    <file source="fomod\configs\config_stutter_only.lua" destination="Content\Snowfall\Binaries\WinGDK\ue4ss\Mods\GWT_PerfOptimizer\config.lua" priority="10" />
+                </files>
+            </pattern>
+        </patterns>
+    </conditionalFileInstalls>
+</config>
