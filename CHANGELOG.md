@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.2
+- **100% Script-Free Download Archive (`GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`)**:
+  - Excluded `.ps1` scripts from the downloadable FOMOD zip archive so the zip contains strictly plain-text `.ini`, `.lua`, `.xml`, `.nip`, `.txt`, and `.md` files (enforced by `ALLOWED_ZIP_EXTENSIONS` in `scripts/build_nexus_release.py`). Eliminates Chrome Safe Browsing, Edge SmartScreen, and Windows Defender download blocks on unsigned PowerShell scripts.
+  - Optional PowerShell helpers remain available in the GitHub repository under `installer/` for users who clone the repo directly.
+
 ## v1.1.1
 - **Windows Defender / SmartScreen / VirusTotal Hygiene Fix**:
   - Removed `installer/Install.bat` (batch wrappers invoking `powershell -ExecutionPolicy Bypass` commonly trigger antivirus dropper heuristics when downloaded inside `.zip` archives).

@@ -32,32 +32,25 @@ A hybrid **INI Configuration + UE4SS Lua Runtime** optimization mod for *Ghostwi
 
 ---
 
-## Quick Installation (Recommended)
+## Quick Installation (100% Script-Free Zip)
+
+The release archive **`GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`** contains **only plain-text `.ini`, `.lua`, `.xml`, `.nip`, `.txt`, and `.md` files** (zero executables or shell scripts) so browsers, SmartScreen, and antivirus scanners never block it.
 
 ### Option A: Vortex / Mod Organizer 2 (Nexus Mods FOMOD)
-1. Install **`GWT_PerfOptimizer_v1.1.1_NexusFOMOD.zip`** in Vortex or MO2 and choose your storefront (**Steam/Epic** or **Xbox/Game Pass**) and default UE4SS runtime profile in the FOMOD wizard.
-2. Deploy the mod, then apply the `Saved Games` INI presets either by:
-   - Right-clicking **`<GameRoot>\GWT_PerfOptimizer_Toolkit\installer\Install-GWTPerfMod.ps1`** → **Run with PowerShell**, **or**
-   - Copying `Engine.ini`, `Scalability.ini`, and `Input.ini` manually (see Manual Installation below).
+1. Install **`GWT_PerfOptimizer_v1.1.2_NexusFOMOD.zip`** in Vortex or MO2, pick your storefront (**Steam/Epic** or **Xbox/Game Pass**) and default UE4SS runtime profile in the FOMOD wizard, and **Deploy**.
+2. Copy `Engine.ini` and `Scalability.ini` from `<GameRoot>\GWT_PerfOptimizer_Toolkit\configs\presets\<preset>\` (plus `configs\qol\Input.ini` for raw mouse input) into your `Saved Games` config folder below.
 
-### Option B: Manual / PowerShell Helper (No `.bat` files, 100% offline & local)
-1. Launch *Ghostwire: Tokyo* at least once so it generates its `Saved\Config` folder, then exit the game.
-2. *(For runtime hotkeys, level-load enforcement, dynamic scaling & runtime QoL)* Download **UE4SS v3.x** from [RE-UE4SS Releases](https://github.com/UE4SS-RE/RE-UE4SS/releases) and extract it next to `GWT.exe`:
-   - **Steam**: `<SteamLibrary>\steamapps\common\Ghostwire Tokyo\Snowfall\Binaries\Win64\`
-   - **Epic Games**: `<EpicGames>\GhostwireTokyo\Snowfall\Binaries\Win64\`
-   - **Xbox / PC Game Pass**: `<XboxGames>\Ghostwire- Tokyo\Content\Snowfall\Binaries\WinGDK\`
-3. Extract the zip and either copy files manually (below) or open **PowerShell** in the extracted folder and run:
-   ```powershell
-   .\installer\Install-GWTPerfMod.ps1
-   ```
-   - Auto-detects your storefront config folder, `GWT.exe` binaries folder, and 64-bit GPU VRAM (`r.Streaming.PoolSize`).
-   - Backs up originals and non-destructively merges `Engine.ini`, `Scalability.ini`, and optional raw mouse `Input.ini`.
-   - Installs the UE4SS Lua mod, optionally skips the 5 Bethesda/Tango startup intro `.bk2` logos, and optionally swaps in a locally downloaded official NVIDIA `nvngx_dlss.dll` after verifying its signature.
-
-### CLI / Unattended Install Example
-```powershell
-.\installer\Install-GWTPerfMod.ps1 -Preset r7_3700x_rtx5070 -ApplyMouseFix -SkipIntroMovies -UpdateDLSS -NonInteractive
-```
+### Option B: Manual Copy (Under 60 Seconds, Zero Scripts)
+1. Launch *Ghostwire: Tokyo* once so it generates its `Saved\Config` folder, then exit.
+2. **Copy INI Presets**: Copy `Engine.ini` and `Scalability.ini` from `configs\presets\<preset>\` (and optionally `configs\qol\Input.ini`) into:
+   - **Steam**: `%USERPROFILE%\Saved Games\TangoGameworks\GhostWire Tokyo (STEAM)\Saved\Config\WindowsNoEditor\`
+   - **Epic Games**: `%USERPROFILE%\Saved Games\TangoGameworks\GhostWire Tokyo (EGS)\Saved\Config\WindowsNoEditor\`
+   - **Xbox / Game Pass**: `%USERPROFILE%\Saved Games\TangoGameworks\GhostWire Tokyo\Saved\Config\WinGDK\`
+3. **Install UE4SS Lua Mod** *(for level-load CVar lock, hotkeys, dynamic scaler & runtime QoL)*:
+   - Extract [RE-UE4SS v3.x](https://github.com/UE4SS-RE/RE-UE4SS/releases) next to `GWT.exe` (`Snowfall\Binaries\Win64\` on Steam/Epic, or `Content\Snowfall\Binaries\WinGDK\` on Game Pass).
+   - Copy `ue4ss\Mods\GWT_PerfOptimizer` into `<BinariesDir>\ue4ss\Mods\GWT_PerfOptimizer`.
+4. *(Optional)* **Skip Intro Videos**: Rename the 5 logo `.bk2` files in `Snowfall\Content\Movies\` (`Bethesda_Splashscreen_4K_Stereo_White.bk2`, `Bethesda_splashscreen_glitch_4K_stereo.bk2`, `TGW_eat_output.bk2`, `TGW_rolling_output.bk2`, `TGW_wake_short_0616.bk2`) to `.bk2.bak`.
+5. *(Optional)* **PowerShell Automation**: If you clone this GitHub repo (`git clone`), local PowerShell helpers remain available in `installer/Install-GWTPerfMod.ps1`, `Uninstall-GWTPerfMod.ps1`, and `Update-DLSS.ps1`.
 
 ---
 

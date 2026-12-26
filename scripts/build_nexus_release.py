@@ -8,10 +8,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 DIST_ZIP = ROOT / "dist" / f"GWT_PerfOptimizer_v{VERSION}_NexusFOMOD.zip"
 BASE_CONFIG_LUA = ROOT / "ue4ss" / "Mods" / "GWT_PerfOptimizer" / "config.lua"
 FOMOD_CONFIGS_DIR = ROOT / "fomod" / "configs"
+
+ALLOWED_ZIP_EXTENSIONS = {".ini", ".lua", ".xml", ".nip", ".md", ".txt"}
 
 PRESET_DEFAULTS = {
     "balanced": {"target_fps": 60, "down": 54, "up": 63, "max_fps": 0, "adj_fog": "true"},
@@ -65,6 +67,8 @@ def verify_fomod_references() -> list[str]:
 
 def build_zip() -> None:
     DIST_ZIP.parent.mkdir(parents=True, exist_ok=True)
+    # Intentionally excludes executable/shell scripts (.ps1/.bat) so browsers,
+    # SmartScreen, Windows Defender, and Nexus Mods VirusTotal never flag the archive.
     include_roots = [
         "README.md",
         "CHANGELOG.md",
@@ -72,21 +76,24 @@ def build_zip() -> None:
         "configs",
         "dlss",
         "ue4ss",
-        "installer",
     ]
     count = 0
     with zipfile.ZipFile(DIST_ZIP, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for item in include_roots:
             path = ROOT / item
             if path.is_file():
+                if path.suffix.lower() not in ALLOWED_ZIP_EXTENSIONS:
+                    raise ValueError(f"Disallowed file type in release zip: {path}")
                 zf.write(path, path.relative_to(ROOT).as_posix())
                 count += 1
             elif path.is_dir():
                 for child in sorted(path.rglob("*")):
                     if child.is_file():
+                        if child.suffix.lower() not in ALLOWED_ZIP_EXTENSIONS:
+                            raise ValueError(f"Disallowed file type in release zip: {child}")
                         zf.write(child, child.relative_to(ROOT).as_posix())
                         count += 1
-    print(f"Built Nexus Mods FOMOD archive: {DIST_ZIP} ({count} files, {DIST_ZIP.stat().st_size:,} bytes)")
+    print(f"Built script-free Nexus Mods FOMOD archive: {DIST_ZIP} ({count} files, {DIST_ZIP.stat().st_size:,} bytes)")
 
 
 def main() -> int:
